@@ -43,6 +43,7 @@ styles.css              앱 스타일
 docs.css                가이드·개인정보 문서 스타일
 guide.html              계산 기준과 FAQ (FAQPage 구조화 데이터 포함)
 privacy.html            개인정보처리방침
+terms.html              이용약관
 manifest.webmanifest    PWA 매니페스트
 sw.js                   서비스 워커 (앱 셸 캐시)
 icon.svg                아이콘 원본
