@@ -506,9 +506,14 @@ class PWATests(Base):
         self.assertIn("서버", text)
         self.assertIn("localStorage", text)
 
+        self.page.goto(self.server.base + "terms.html", wait_until="load")
+        self.assertIn("이용약관", self.page.inner_text("h1"))
+        self.assertIn("추정치", self.page.inner_text("article"))
+
         status, sitemap = self.fetch("sitemap.xml")
         self.assertEqual(status, 200)
         self.assertIn("burn-rate-clock/guide.html", sitemap.decode("utf-8"))
+        self.assertIn("burn-rate-clock/terms.html", sitemap.decode("utf-8"))
         status, robots = self.fetch("robots.txt")
         self.assertEqual(status, 200)
         self.assertIn("burn-rate-clock/sitemap.xml", robots.decode("utf-8"))
@@ -526,8 +531,8 @@ class PWATests(Base):
                     offenders.append(f"{path.relative_to(ROOT)}: {needle}")
         self.assertEqual(offenders, [])
 
-    def test_08_desktop_guide_no_overflow(self):
-        for name in ("guide.html", "privacy.html"):
+    def test_08_desktop_docs_no_overflow(self):
+        for name in ("guide.html", "privacy.html", "terms.html"):
             self.page.goto(self.server.base + name, wait_until="load")
             overflow = self.page.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth")
             self.assertEqual(overflow, 0, name)

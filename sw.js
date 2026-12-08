@@ -19,6 +19,7 @@ const SHELL = [
   './icon-maskable-512.png',
   './guide.html',
   './privacy.html',
+  './terms.html',
 ];
 
 self.addEventListener('install', (event) => {
