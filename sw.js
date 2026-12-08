@@ -5,11 +5,12 @@
  * • 문서 요청은 네트워크 우선 → 새 버전이 있으면 바로 반영하고, 실패하면 캐시를 쓴다.
  * • 캐시 버전을 올리면 이전 캐시는 activate에서 지운다.
  */
-const VERSION = 'brc-v1';
+const VERSION = 'brc-v2';
 const SHELL = [
   './',
   './index.html',
   './styles.css',
+  './docs.css',
   './app.js',
   './app-core.js',
   './manifest.webmanifest',
@@ -53,7 +54,7 @@ self.addEventListener('fetch', (event) => {
       fetch(request)
         .then((response) => {
           const copy = response.clone();
-          caches.open(VERSION).then((cache) => cache.put(request, copy));
+          caches.open(VERSION).then((cache) => cache.put(request, copy)).catch(() => {});
           return response;
         })
         .catch(() => caches.match(request).then((cached) => cached || caches.match('./index.html')))
@@ -69,7 +70,7 @@ self.addEventListener('fetch', (event) => {
           .then((response) => {
             if (response && response.ok && response.type === 'basic') {
               const copy = response.clone();
-              caches.open(VERSION).then((cache) => cache.put(request, copy));
+              caches.open(VERSION).then((cache) => cache.put(request, copy)).catch(() => {});
             }
             return response;
           })

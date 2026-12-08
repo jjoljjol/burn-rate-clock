@@ -341,11 +341,13 @@ class DesktopTests(Base):
         self.assertIn("₩", page.inner_text("#convert-summary"))
         self.assertNotIn("아직 0원", page.inner_text("#convert-summary"))
 
-    def test_15_partner_slot_present(self):
+    def test_15_partner_slot_hidden_while_empty(self):
         page = self.page
         slot = page.query_selector("#PARTNER_RECOMMENDATION_SLOT")
         self.assertIsNotNone(slot)
-        self.assertIn("PARTNER SLOT", slot.inner_text())
+        # 빈 제휴 슬롯은 방문자에게 보이지 않는다 (채울 때 hidden을 지운다)
+        self.assertFalse(page.is_visible("#PARTNER_RECOMMENDATION_SLOT"))
+        self.assertIn("PARTNER SLOT", slot.text_content())
 
     def test_16_desktop_screenshot(self):
         page = self.page

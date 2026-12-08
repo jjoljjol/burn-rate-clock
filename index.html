@@ -150,8 +150,11 @@
 
     <!-- PARTNER_RECOMMENDATION_SLOT
          제휴·광고가 들어갈 자리. 회의를 줄여 주는 생산성 도구나 커피 구독 같은
-         제휴 링크를 이 카드 안에 채운다. 채우기 전에는 안내 문구를 보여 준다. -->
-    <aside class="card partner" id="PARTNER_RECOMMENDATION_SLOT" data-slot="partner-recommendation" aria-labelledby="partner-title">
+         제휴 링크를 이 카드 안에 채운다.
+         채울 내용이 없을 때는 hidden으로 감춰 둔다 — 빈 광고 상자는 방문자에게
+         정보가 아니라 잡음이고, AdSense도 빈 광고 영역을 두지 말라고 한다.
+         실제 제휴 링크를 넣을 때 hidden 속성을 지우고 내용을 그 카드 안에 쓴다. -->
+    <aside class="card partner" id="PARTNER_RECOMMENDATION_SLOT" data-slot="partner-recommendation" aria-labelledby="partner-title" hidden>
       <span class="slot-label">PARTNER SLOT</span>
       <h2 id="partner-title">회의를 줄여 주는 도구</h2>
       <p>이 자리는 생산성 도구·커피 구독 같은 제휴 추천이 들어갈 곳입니다. 지금은 비어 있으며, 앱의 계산과 기록에는 영향을 주지 않습니다.</p>
