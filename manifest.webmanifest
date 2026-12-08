@@ -1,0 +1,50 @@
+{
+  "name": "Burn-Rate Clock — 회의 비용 실시간 시계",
+  "short_name": "Burn-Rate",
+  "description": "참석 인원과 연봉으로 회의 인건비를 계산해 초 단위로 보여 주는 회의 비용 시계. 목표 시간 초과 경고, 일상 품목 환산, 회의 영수증 복사.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#0b0e12",
+  "theme_color": "#0b0e12",
+  "categories": ["business", "productivity", "finance"],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "회의 시계 열기",
+      "short_name": "시계",
+      "url": "./#clock",
+      "description": "회의 비용 시계로 바로 이동"
+    }
+  ]
+}
