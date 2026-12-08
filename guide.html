@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<!-- Google AdSense 소유권 확인 -->
+<meta name="google-adsense-account" content="ca-pub-9123074917105769" />
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9123074917105769"
+  crossorigin="anonymous"></script>
+<title>회의비 계산 기준과 FAQ — Burn-Rate Clock</title>
+<meta name="description" content="회의 인건비를 어떻게 계산하는지, 연간 근무시간 2,080시간과 1.3배 가중치의 근거, 목표 시간 경고의 동작, 일상 품목 환산 기준, 회의비를 줄이는 방법과 자주 묻는 질문을 정리했습니다." />
+<meta name="theme-color" content="#0b0e12" />
+<link rel="canonical" href="https://jjoljjol.github.io/burn-rate-clock/guide.html" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="회의비 계산 기준과 FAQ — Burn-Rate Clock" />
+<meta property="og:description" content="시간당 인건비 계산식, 2,080시간과 1.3배 가중치의 근거, 예시 계산, 회의비를 줄이는 다섯 가지." />
+<meta property="og:url" content="https://jjoljjol.github.io/burn-rate-clock/guide.html" />
+<meta property="og:site_name" content="Burn-Rate Clock" />
+<meta property="og:locale" content="ko_KR" />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<link rel="stylesheet" href="docs.css" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type": "Question", "name": "연봉을 정확히 몰라도 쓸 수 있나요?",
+     "acceptedAnswer": {"@type": "Answer", "text": "네. 팀의 대략적인 평균 연봉 범위만 넣어도 됩니다. 이 앱의 목적은 회계 장부를 만드는 것이 아니라, 회의를 30분 줄였을 때와 늘렸을 때의 차이를 같은 기준으로 비교하는 것입니다. 연봉을 10% 크게 잡아도 모든 회의의 숫자가 같은 비율로 커질 뿐, 어느 회의가 비싼지의 순서는 바뀌지 않습니다."}},
+    {"@type": "Question", "name": "입력한 연봉이 서버로 전송되나요?",
+     "acceptedAnswer": {"@type": "Answer", "text": "아니요. 연봉, 참석 인원, 회의 기록은 모두 브라우저의 localStorage에만 저장되고 어떤 서버로도 보내지 않습니다. 앱에는 로그인도, 계정도, 자체 서버도 없습니다."}},
+    {"@type": "Question", "name": "새로고침하면 회의 시간이 처음으로 돌아가나요?",
+     "acceptedAnswer": {"@type": "Answer", "text": "돌아가지 않습니다. 진행 중인 회의는 시작 시각을 기기에 저장해 두었다가 새로고침 뒤에 벽시계 기준으로 이어서 계산합니다. 브라우저의 사이트 데이터를 직접 지우면 기록도 함께 사라집니다."}},
+    {"@type": "Question", "name": "1.3배 가중치는 어떻게 나온 숫자인가요?",
+     "acceptedAnswer": {"@type": "Answer", "text": "회사가 부담하는 4대보험료(국민연금 4.5%, 건강보험 3.545%, 장기요양 0.4591%, 고용보험 0.9~1.75%, 산재 0.7~2.0%)와 퇴직급여충당금 8.33%를 더하면 연봉의 약 18~20%입니다. 여기에 노트북·소프트웨어·자리·관리 인력 같은 간접비를 얹어 1.3배로 잡았습니다. 보수적인 값이라 회사에 따라 실제는 1.5배를 넘을 수도 있습니다."}},
+    {"@type": "Question", "name": "프리랜서나 외주 인력도 넣을 수 있나요?",
+     "acceptedAnswer": {"@type": "Answer", "text": "됩니다. 연봉 자리에 그 사람의 연간 계약 금액을 넣고 가중치를 1.0배로 두면 됩니다. 외주비에는 4대보험 회사 부담분이 없으니 1.3배를 곱하면 오히려 과대 추정이 됩니다."}},
+    {"@type": "Question", "name": "회의실 비용, 교통비, 식사비도 포함되나요?",
+     "acceptedAnswer": {"@type": "Answer", "text": "포함되지 않습니다. 이 시계가 세는 것은 참석자의 인건비입니다. 회의실 대관료나 택시비처럼 별도로 나가는 돈이 있다면, 시계에 찍힌 금액에 그 비용을 더해 생각하시면 됩니다."}},
+    {"@type": "Question", "name": "목표 시간을 넘기면 무엇이 바뀌나요?",
+     "acceptedAnswer": {"@type": "Answer", "text": "화면의 금액과 테두리가 코랄색으로 바뀌고, 목표를 몇 분 몇 초 넘겼는지와 그 초과 시간에 추가로 나간 금액이 표시됩니다. 소리나 알림은 울리지 않으므로, 회의 중에 방해되지 않습니다."}},
+    {"@type": "Question", "name": "회의 영수증은 어디에 저장되나요?",
+     "acceptedAnswer": {"@type": "Answer", "text": "종료 버튼을 누르면 영수증이 만들어지고, 이 브라우저에 최근 8건까지 남습니다. 복사 버튼을 누르면 슬랙이나 팀즈에 그대로 붙일 수 있는 평문이 클립보드에 들어갑니다. 서버에는 아무것도 보내지 않습니다."}},
+    {"@type": "Question", "name": "오프라인에서도 쓸 수 있나요?",
+     "acceptedAnswer": {"@type": "Answer", "text": "홈 화면이나 바탕 화면에 설치하면 앱 셸이 캐시되어 인터넷 없이도 열립니다. 브라우저 주소창에서 여는 경우에도 한 번 연 뒤에는 캐시에서 열릴 수 있습니다."}}
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#doc">본문으로 건너뛰기</a>
+
+<header class="doc-bar">
+  <a class="doc-brand" href="index.html">Burn-Rate Clock <span>회의 비용 실시간 시계</span></a>
+  <nav class="doc-nav" aria-label="사이트 메뉴">
+    <a class="doc-nav-app" href="index.html">시계 열기</a>
+    <a href="guide.html" aria-current="page">가이드</a>
+    <a href="privacy.html">개인정보처리방침</a>
+    <a href="https://github.com/jjoljjol/burn-rate-clock" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </nav>
+</header>
+
+<main class="wrap" id="doc">
+  <div class="doc-head">
+    <p class="doc-kicker">CALCULATION NOTES</p>
+    <h1>회의비는 어떻게 계산되고, 어디까지 믿을 수 있나</h1>
+    <p class="doc-lead">Burn-Rate Clock이 화면에 올리는 숫자의 근거를 모두 적었습니다. 공식은 세 줄이고, 가정은 두 개입니다. 가정이 바뀌면 숫자도 바뀌니, 어떤 가정을 쓰고 있는지 먼저 확인하세요.</p>
+  </div>
+
+  <nav class="toc" aria-label="목차">
+    <p>목차</p>
+    <ol>
+      <li><a href="#calc">계산식 세 줄</a></li>
+      <li><a href="#hours">연간 근무시간 2,080시간의 근거</a></li>
+      <li><a href="#multiplier">1.0배와 1.3배, 무엇을 더한 값인가</a></li>
+      <li><a href="#example">예시로 따라가기</a></li>
+      <li><a href="#target">목표 시간과 초과 경고</a></li>
+      <li><a href="#items">일상 품목 환산 기준</a></li>
+      <li><a href="#cut">회의비를 실제로 줄이는 다섯 가지</a></li>
+      <li><a href="#faq">자주 묻는 질문</a></li>
+    </ol>
+  </nav>
+
+  <article>
+    <section id="calc">
+      <h2><span class="num">01</span>계산식 세 줄</h2>
+      <p>이 앱이 하는 계산은 다음 세 줄이 전부입니다. 참석자마다 시간당 인건비를 구하고, 그것을 더한 뒤, 흐른 시간만큼 곱합니다.</p>
+      <div class="formula">
+1인 시간당 인건비 = 연봉 ÷ 연간 근무시간 × 가중치<br />
+회의의 시간당 비용 = 참석자별 시간당 인건비의 합<br />
+지금까지의 회의비 = 회의의 시간당 비용 × 흐른 초 ÷ 3,600
+      </div>
+      <p>화면 아래의 <strong>초당·분당·시간당</strong>은 같은 값의 단위만 바꾼 것입니다. 초당 금액은 시간당 비용을 3,600으로, 분당은 60으로 나눈 값이라 셋을 더해도 금액이 두 번 계산되지는 않습니다.</p>
+      <p>참석 인원이 바뀌면 시간당 비용이 바뀌고, 이미 흐른 시간에도 새 단가가 소급 적용됩니다. 30분을 이야기한 뒤에 "아, 임원도 있었네" 하고 인원을 넣으면, 그 30분의 금액이 한 번에 올라가는 식입니다. 회의 도중에 설정을 바꾸는 것이 곧 "그 사람도 처음부터 이 회의에 있었다"고 선언하는 셈입니다.</p>
+    </section>
+
+    <section id="hours">
+      <h2><span class="num">02</span>연간 근무시간 2,080시간의 근거</h2>
+      <p>2,080시간은 <strong>주 40시간 × 52주</strong>입니다. 연봉을 12개월치 월급으로 나누는 대신, 1년 동안 실제로 회사에 팔기로 한 시간으로 나누는 방식입니다. 주 40시간 근로자의 통상적인 연간 소정근로시간과 같은 값입니다.</p>
+      <p>다만 이 값은 연차·휴일을 빼지 않은 숫자입니다. 연차 15일과 공휴일을 빼면 실제 근무일은 230일 안팎, 시간으로는 1,840~1,920시간이 됩니다. 회의 한 시간의 기회비용을 더 크게 보고 싶다면 설정에서 연간 근무시간을 1,920으로 낮추면 됩니다. 숫자를 낮출수록 같은 연봉에서 시간당 단가가 올라갑니다.</p>
+      <div class="callout">
+        <strong>왜 1년 전체로 나누나요?</strong> 회의는 "이번 달에만" 일어나는 일이 아니라 1년 내내 반복되기 때문입니다. 연봉을 2,080으로 나누면, 그 사람을 한 시간 붙잡아 두는 동안 회사가 지불하기로 약속한 금액이 됩니다.
+      </div>
+    </section>
+
+    <section id="multiplier">
+      <h2><span class="num">03</span>1.0배와 1.3배, 무엇을 더한 값인가</h2>
+      <p>연봉은 회사가 사람에게 지급하는 돈의 일부일 뿐입니다. 회사는 연봉 위에 보험료와 퇴직급여를 더 내고, 그 사람이 일할 자리와 장비에도 돈을 씁니다. 이 앱은 두 가지 가중치를 제공합니다.</p>
+      <div class="table-scroll">
+        <table>
+          <caption>가중치별 포함 범위</caption>
+          <thead>
+            <tr><th>가중치</th><th>포함하는 것</th><th>쓰는 상황</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1.0배</td><td>연봉만</td><td>프리랜서·외주 계약비, 또는 "순수하게 사람에게 간 돈"만 보고 싶을 때</td></tr>
+            <tr><td>1.3배</td><td>4대보험 회사 부담분 + 퇴직급여 + 간접비 일부</td><td>정규직 회의의 실제 원가에 가깝게 보고 싶을 때(기본값)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>1.3배의 뿌리는 이렇습니다. 회사가 부담하는 4대보험료는 국민연금 4.5%, 건강보험 3.545%, 장기요양보험 0.4591%, 고용보험 0.9~1.75%, 산재보험 0.7~2.0% 수준이고, 여기에 퇴직급여충당금 8.33%가 붙습니다. 합치면 연봉의 약 18~20%입니다. 여기에 노트북·소프트웨어 라이선스·자리·관리 인력 같은 간접비를 조금 얹어 1.3배로 잡았습니다.</p>
+      <p class="muted small">보험료율은 해마다 조금씩 바뀌고 업종·규모에 따라 다릅니다. 1.3배는 정답이 아니라 <strong>보수적으로 잡은 어림값</strong>입니다. 회사 규모가 크거나 간접비가 많다면 실제 원가는 1.5배를 넘을 수도 있습니다. 이 앱은 가중치를 두 단계로만 제공합니다. 세밀한 원가 계산은 회계의 일이고, 회의 중에 필요한 것은 "대략 이 정도"라는 감각이기 때문입니다.</p>
+    </section>
+
+    <section id="example">
+      <h2><span class="num">04</span>예시로 따라가기</h2>
+      <h3>간편 모드 — 5명, 평균 연봉 5,500만원</h3>
+      <p>2,080시간, 1.3배 기준입니다.</p>
+      <div class="table-scroll">
+        <table>
+          <caption>5명 · 평균 연봉 5,500만원 · 1.3배</caption>
+          <thead><tr><th>항목</th><th class="num">계산</th><th class="num">값</th></tr></thead>
+          <tbody>
+            <tr><td>1인 시간당</td><td class="num">55,000,000 × 1.3 ÷ 2,080</td><td class="num">34,375원</td></tr>
+            <tr><td>5명 시간당</td><td class="num">34,375 × 5</td><td class="num">171,875원</td></tr>
+            <tr><td>분당</td><td class="num">171,875 ÷ 60</td><td class="num">2,865원</td></tr>
+            <tr><td>초당</td><td class="num">171,875 ÷ 3,600</td><td class="num">47.7원</td></tr>
+            <tr><td>30분 회의</td><td class="num">171,875 × 0.5</td><td class="num">85,938원</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>초당 47.7원이면 눈을 한 번 깜빡일 때 10원 남짓, 아메리카노 한 잔 값(4,500원)이 94초마다 사라지는 속도입니다.</p>
+
+      <h3>상세 모드 — 직급이 섞인 8명</h3>
+      <p>임원 1명(1억 3,000만원), 팀장 2명(8,500만원), 시니어 3명(6,500만원), 주니어 2명(4,000만원), 2,080시간, 1.3배 기준입니다.</p>
+      <div class="table-scroll">
+        <table>
+          <caption>직급별 8명 · 1.3배</caption>
+          <thead><tr><th>직급</th><th class="num">인원</th><th class="num">1인 시간당</th><th class="num">소계</th></tr></thead>
+          <tbody>
+            <tr><td>임원 · 1억 3,000만원</td><td class="num">1</td><td class="num">81,250원</td><td class="num">81,250원</td></tr>
+            <tr><td>팀장 · 8,500만원</td><td class="num">2</td><td class="num">53,125원</td><td class="num">106,250원</td></tr>
+            <tr><td>시니어 · 6,500만원</td><td class="num">3</td><td class="num">40,625원</td><td class="num">121,875원</td></tr>
+            <tr><td>주니어 · 4,000만원</td><td class="num">2</td><td class="num">25,000원</td><td class="num">50,000원</td></tr>
+            <tr><td><strong>합계</strong></td><td class="num"><strong>8</strong></td><td class="num">—</td><td class="num"><strong>359,375원/시간</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>이 회의는 <strong>분당 5,990원</strong>, 30분이면 <strong>179,688원</strong>입니다. 같은 30분이라도 5명 회의의 두 배가 넘습니다. 회의비를 줄이는 가장 빠른 방법이 "사람을 줄이는 것"이라는 사실이 숫자로 드러나는 지점입니다.</p>
+    </section>
+
+    <section id="target">
+      <h2><span class="num">05</span>목표 시간과 초과 경고</h2>
+      <p>목표 시간은 "이 회의는 여기까지"라고 미리 정해 두는 선입니다. 15분·30분·60분 중에 고르거나 직접 넣을 수 있습니다. 진행 바가 목표에 가까워지고, 넘는 순간부터 세 가지가 바뀝니다.</p>
+      <ul>
+        <li>금액과 테두리가 <strong>코랄색</strong>으로 바뀝니다.</li>
+        <li>목표를 몇 분 몇 초 넘겼는지, 그 초과분에 얼마가 더 들어갔는지 표시됩니다.</li>
+        <li>영수증에 "목표 초과"가 함께 기록됩니다.</li>
+      </ul>
+      <p>소리나 진동은 넣지 않았습니다. 회의 중에 울리는 알림은 회의를 더 길게 만들기 때문입니다. 대신 화면 구석에서 조용히 색이 바뀌고, 발표자가 화면을 보여 주고 있다면 그 색이 곧 신호가 됩니다.</p>
+      <div class="callout warn">
+        이 시계의 목적은 사람을 재촉하는 것이 아니라, 회의를 <strong>짧게 끝낼 근거</strong>를 만드는 것입니다. "지금 8만원째인데, 결정할 것만 정하고 끝낼까요?"라고 말할 수 있게 해 주는 도구로 쓰세요.
+      </div>
+    </section>
+
+    <section id="items">
+      <h2><span class="num">06</span>일상 품목 환산 기준</h2>
+      <p>금액은 숫자만 보면 잘 체감되지 않습니다. 그래서 오늘의 물가로 바꿔 보여 줍니다. 기준 가격은 아래와 같고, 앱 안에서 실시간으로 개수가 올라갑니다.</p>
+      <div class="table-scroll">
+        <table>
+          <caption>환산에 쓰는 기준 가격(2026년 12월, 대략적인 시중가)</caption>
+          <thead><tr><th>품목</th><th class="num">가격</th><th>비고</th></tr></thead>
+          <tbody>
+            <tr><td>아메리카노</td><td class="num">4,500원</td><td>프랜차이즈 카페 테이크아웃 기준</td></tr>
+            <tr><td>김밥</td><td class="num">3,500원</td><td>분식집 한 줄</td></tr>
+            <tr><td>국밥</td><td class="num">10,000원</td><td>돼지국밥·순대국 한 그릇</td></tr>
+            <tr><td>치킨</td><td class="num">22,000원</td><td>후라이드 한 마리 배달 기준</td></tr>
+            <tr><td>영화 관람</td><td class="num">15,000원</td><td>주말 일반 2D 한 장</td></tr>
+            <tr><td>책</td><td class="num">18,000원</td><td>신간 단행본 한 권</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>가격은 지역과 브랜드에 따라 다르니, 절대적인 값이 아니라 <strong>감을 잡기 위한 자</strong>로 봐 주세요. 개수가 10개를 넘으면 정수로, 그 아래에서는 소수 한 자리로 표시해 초 단위로도 움직이는 것이 보이게 했습니다.</p>
+    </section>
+
+    <section id="cut">
+      <h2><span class="num">07</span>회의비를 실제로 줄이는 다섯 가지</h2>
+      <ol>
+        <li><strong>목표 시간을 시작 전에 정한다.</strong> 끝나는 시간을 모르는 회의는 늘어납니다. 15·30·60분 중 하나를 고르고 시작하세요.</li>
+        <li><strong>참석자를 한 명씩 뺀다.</strong> 5명에서 4명으로 줄이면 비용이 20% 줄어듭니다. 같은 30분이라도 사람 수가 곧 단가입니다.</li>
+        <li><strong>직급이 높은 사람의 시간을 짧게 쓴다.</strong> 결정만 하면 되는 사람은 10분만, 논의가 필요한 사람은 30분으로 나눠 부르는 편이 쌉니다.</li>
+        <li><strong>보고는 문서로 돌린다.</strong> 읽으면 5분인 내용을 말로 하면 20분이 걸립니다. 회의는 결정과 토론에만 씁니다.</li>
+        <li><strong>끝난 뒤 영수증을 남긴다.</strong> "이번 주 회의비 38만원"이라는 숫자가 쌓이면, 다음 회의를 부를 때 스스로 한 번 더 생각하게 됩니다.</li>
+      </ol>
+    </section>
+
+    <section id="faq">
+      <h2><span class="num">08</span>자주 묻는 질문</h2>
+
+      <details class="faq">
+        <summary>연봉을 정확히 몰라도 쓸 수 있나요?</summary>
+        <div class="faq-body"><p>네. 팀의 대략적인 평균 연봉 범위만 넣어도 됩니다. 이 앱의 목적은 회계 장부가 아니라, 회의를 30분 줄였을 때와 늘렸을 때의 차이를 같은 기준으로 비교하는 것입니다. 연봉을 10% 크게 잡아도 모든 회의의 숫자가 같은 비율로 커질 뿐, 어느 회의가 비싼지의 순서는 바뀌지 않습니다.</p></div>
+      </details>
+
+      <details class="faq">
+        <summary>입력한 연봉이 서버로 전송되나요?</summary>
+        <div class="faq-body"><p>아니요. 연봉, 참석 인원, 회의 기록은 모두 브라우저의 localStorage에만 저장되고 어떤 서버로도 보내지 않습니다. 앱에는 로그인도, 계정도, 자체 서버도 없습니다.</p></div>
+      </details>
+
+      <details class="faq">
+        <summary>새로고침하면 회의 시간이 처음으로 돌아가나요?</summary>
+        <div class="faq-body"><p>돌아가지 않습니다. 진행 중인 회의는 시작 시각을 기기에 저장해 두었다가 새로고침 뒤에 벽시계 기준으로 이어서 계산합니다. 브라우저의 사이트 데이터를 직접 지우면 기록도 함께 사라집니다.</p></div>
+      </details>
+
+      <details class="faq">
+        <summary>1.3배 가중치는 어떻게 나온 숫자인가요?</summary>
+        <div class="faq-body"><p>회사가 부담하는 4대보험료(국민연금 4.5%, 건강보험 3.545%, 장기요양 0.4591%, 고용보험 0.9~1.75%, 산재 0.7~2.0%)와 퇴직급여충당금 8.33%를 더하면 연봉의 약 18~20%입니다. 여기에 노트북·소프트웨어·자리·관리 인력 같은 간접비를 얹어 1.3배로 잡았습니다. 보수적인 값이라 회사에 따라 실제는 1.5배를 넘을 수도 있습니다.</p></div>
+      </details>
+
+      <details class="faq">
+        <summary>프리랜서나 외주 인력도 넣을 수 있나요?</summary>
+        <div class="faq-body"><p>됩니다. 연봉 자리에 그 사람의 연간 계약 금액을 넣고 가중치를 1.0배로 두면 됩니다. 외주비에는 4대보험 회사 부담분이 없으니 1.3배를 곱하면 오히려 과대 추정이 됩니다.</p></div>
+      </details>
+
+      <details class="faq">
+        <summary>회의실 비용, 교통비, 식사비도 포함되나요?</summary>
+        <div class="faq-body"><p>포함되지 않습니다. 이 시계가 세는 것은 참석자의 인건비입니다. 회의실 대관료나 택시비처럼 별도로 나가는 돈이 있다면, 시계에 찍힌 금액에 그 비용을 더해 생각하시면 됩니다.</p></div>
+      </details>
+
+      <details class="faq">
+        <summary>목표 시간을 넘기면 무엇이 바뀌나요?</summary>
+        <div class="faq-body"><p>화면의 금액과 테두리가 코랄색으로 바뀌고, 목표를 몇 분 몇 초 넘겼는지와 그 초과 시간에 추가로 나간 금액이 표시됩니다. 소리나 알림은 울리지 않으므로, 회의 중에 방해되지 않습니다.</p></div>
+      </details>
+
+      <details class="faq">
+        <summary>회의 영수증은 어디에 저장되나요?</summary>
+        <div class="faq-body"><p>종료 버튼을 누르면 영수증이 만들어지고, 이 브라우저에 최근 8건까지 남습니다. 복사 버튼을 누르면 슬랙이나 팀즈에 그대로 붙일 수 있는 평문이 클립보드에 들어갑니다. 서버에는 아무것도 보내지 않습니다.</p></div>
+      </details>
+
+      <details class="faq">
+        <summary>오프라인에서도 쓸 수 있나요?</summary>
+        <div class="faq-body"><p>홈 화면이나 바탕 화면에 설치하면 앱 셸이 캐시되어 인터넷 없이도 열립니다. 브라우저 주소창에서 여는 경우에도 한 번 연 뒤에는 캐시에서 열릴 수 있습니다.</p></div>
+      </details>
+
+      <details class="faq">
+        <summary>숫자가 실제 회계 장부와 다른 이유는 무엇인가요?</summary>
+        <div class="faq-body"><p>평균 연봉과 연간 근무시간이라는 두 가정 위에서 계산하기 때문입니다. 초과근무 수당, 성과급, 채용·교육 비용, 회의실·장비 감가는 들어 있지 않습니다. 회계 장부가 아니라 "이 회의를 줄이면 얼마가 남는가"를 판단하기 위한 어림값으로 봐 주세요.</p></div>
+      </details>
+    </section>
+  </article>
+
+  <div class="next-cta">
+    <p>계산 기준을 확인했으니, 이제 회의 하나로 재 보세요.</p>
+    <a class="btn" href="index.html">회의 시계 열기 →</a>
+  </div>
+
+  <footer class="doc-foot">
+    <span>Burn-Rate Clock · AIorSI</span>
+    <span><a href="index.html">시계</a> · <a href="privacy.html">개인정보처리방침</a> · <a href="https://github.com/jjoljjol/burn-rate-clock" target="_blank" rel="noopener noreferrer">GitHub</a></span>
+  </footer>
+</main>
+</body>
+</html>
