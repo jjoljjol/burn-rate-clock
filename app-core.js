@@ -337,6 +337,10 @@ export function parseStored(raw, now = Date.now()) {
     if (gap > 0) {
       accumulatedMs += gap;
       startedAt = now;
+    } else if (gap < 0) {
+      // 저장된 시작 시각이 미래(기기 시계 변경·손상된 값)면 시간이 멈춘 채로 남는다.
+      // 누적 시간은 그대로 두고 지금을 출발점으로 다시 잡는다.
+      startedAt = now;
     }
   }
   if (status === 'idle' || status === 'ended') {

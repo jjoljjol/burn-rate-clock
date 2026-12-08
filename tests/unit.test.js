@@ -399,6 +399,17 @@ test('parseStored: 실행 중 저장은 벽시계로 이어 붙인다', () => {
   eq(state.session.startedAt, now);
 });
 
+test('parseStored: 미래의 시작 시각은 지금으로 다시 잡는다', () => {
+  const now = 1_000_000_000;
+  const raw = JSON.stringify({
+    session: { status: 'running', startedAt: now + 600_000, accumulatedMs: 20_000 },
+  });
+  const s = parseStored(raw, now);
+  eq(s.session.status, 'running');
+  eq(s.session.accumulatedMs, 20_000, '누적 시간은 그대로');
+  eq(s.session.startedAt, now, '미래 시각을 지금으로');
+});
+
 test('parseStored: 일시정지는 누적 시간을 그대로 둔다', () => {
   const now = 1_000_000_000;
   const raw = JSON.stringify({
