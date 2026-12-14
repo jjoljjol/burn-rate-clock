@@ -12,6 +12,7 @@
 """
 from __future__ import annotations
 
+import base64
 import functools
 import http.server
 import json
@@ -31,6 +32,10 @@ DOWNLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 DESKTOP = {"width": 1280, "height": 800}
 MOBILE = {"width": 390, "height": 844}
+
+# 개인정보 검사어는 파일에 그대로 남기지 않는다.
+# (검사가 지키려는 그 값을 저장소·배포본에 공개해서는 안 된다.)
+ENCODED_NEEDLES = ("67CV7KKF67SJ", "Sm9uZ2Jvbmc=", "amJwYXJrMTEyMQ==")
 
 
 class Server:
@@ -602,16 +607,18 @@ class PWATests(Base):
         self.assertIn("burn-rate-clock/sitemap.xml", robots.decode("utf-8"))
 
     def test_07_no_personal_names_anywhere(self):
+        needles = [base64.b64decode(value).decode("utf-8") for value in ENCODED_NEEDLES]
         offenders = []
         for path in ROOT.rglob("*"):
             if not path.is_file() or ".git" in path.parts:
                 continue
-            if path.suffix.lower() not in {".html", ".js", ".css", ".json", ".xml", ".txt", ".md", ".webmanifest"}:
+            if path.suffix.lower() not in {".html", ".js", ".css", ".json", ".xml", ".txt", ".md", ".webmanifest", ".py", ".yml"}:
                 continue
             text = path.read_text(encoding="utf-8", errors="ignore")
-            for needle in ("exampleperson", "Exampleperson", "exampleuser"):
+            for needle in needles:
                 if needle in text:
-                    offenders.append(f"{path.relative_to(ROOT)}: {needle}")
+                    # 파일 경로만 남긴다. 찾은 값을 메시지에 되풀이하지 않는다.
+                    offenders.append(f"{path.relative_to(ROOT)} ({path.suffix})")
         self.assertEqual(offenders, [])
 
     def test_08_desktop_docs_no_overflow(self):
