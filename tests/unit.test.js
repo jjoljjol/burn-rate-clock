@@ -19,6 +19,7 @@ import {
   formatWon,
   formatWonPrecise,
   hourlyRate,
+  itemLabel,
   itemsBreakdown,
   normalizeRoles,
   normalizeSettings,
@@ -247,17 +248,37 @@ test('itemsBreakdown: 9,000원 = 아메리카노 2.0 · 김밥 2.6 · 국밥 0.9
   const list = itemsBreakdown(9_000);
   eq(list.length, ITEMS.length);
   eq(list.find((i) => i.id === 'americano').count, 2);
-  eq(list.find((i) => i.id === 'americano').label, '2.0');
-  eq(list.find((i) => i.id === 'gimbap').label, '2.5');
-  eq(list.find((i) => i.id === 'gukbap').label, '0.9');
+  eq(list.find((i) => i.id === 'americano').countText, '2.0');
+  eq(list.find((i) => i.id === 'gimbap').countText, '2.5');
+  eq(list.find((i) => i.id === 'gukbap').countText, '0.9');
+});
+
+test('itemsBreakdown: 품목 이름(label)을 개수로 덮어쓰지 않는다', () => {
+  // 회귀: 예전에는 label이 "47" 같은 개수 문자열로 바뀌어 영수증이 "47 ×47"로 찍혔다.
+  const list = itemsBreakdown(47_000);
+  eq(list.map((i) => i.label), ['아메리카노', '김밥', '국밥', '치킨', '영화 관람', '책']);
+  eq(list.find((i) => i.id === 'gimbap').label, '김밥');
+  eq(list.find((i) => i.id === 'gimbap').countText, '13');
+  ok(list.every((i) => i.label !== i.countText || Number(i.count) === 0));
+  eq(list.map((i) => i.emoji), ['☕', '🍙', '🍲', '🍗', '🎬', '📚']);
+  eq(list.map((i) => i.price), [4_500, 3_500, 10_000, 22_000, 15_000, 18_000]);
 });
 
 test('itemsBreakdown: 0원이면 모두 0.0', () => {
-  ok(itemsBreakdown(0).every((i) => i.count === 0 && i.label === '0.0'));
+  ok(itemsBreakdown(0).every((i) => i.count === 0 && i.countText === '0.0' && i.label !== '0.0'));
 });
 
 test('itemsBreakdown: 22,000원 = 치킨 정확히 1', () => {
   eq(itemsBreakdown(22_000).find((i) => i.id === 'chicken').count, 1);
+});
+
+test('itemLabel: 예전 영수증의 숫자 label은 id로 이름을 되살린다', () => {
+  eq(itemLabel({ id: 'americano', label: '47' }), '아메리카노');
+  eq(itemLabel({ id: 'movie', label: '1.5' }), '영화 관람');
+  // 목록에 없는 id는 남아 있는 이름을 그대로 쓴다(숫자면 이름이 없으므로 빈 문자열).
+  eq(itemLabel({ id: 'custom', label: '도시락' }), '도시락');
+  eq(itemLabel({ id: 'custom', label: '12' }), '');
+  eq(itemLabel(null), '');
 });
 
 test('savingsForMinutes: 15분 절약액 = 분당 × 15', () => {
@@ -360,6 +381,27 @@ test('buildReceipt: 환산 품목은 6종 모두 계산된다', () => {
   const r = sampleReceipt();
   eq(r.items.length, 6);
   ok(r.items.find((i) => i.id === 'americano').count > 15, '아메리카노 16잔 이상');
+  eq(r.items.find((i) => i.id === 'americano').label, '아메리카노');
+  eq(r.items.map((i) => i.label), ['아메리카노', '김밥', '국밥', '치킨', '영화 관람', '책']);
+});
+
+test('receiptText: 환산 줄에 품목 이름이 찍힌다(숫자 ×숫자가 아니다)', () => {
+  const text = receiptText(sampleReceipt(), ITEMS);
+  const line = text.split('\n').find((row) => row.startsWith('환산:'));
+  ok(line, '환산 줄이 있어야 한다');
+  ok(line.includes('김밥 ×26'), `김밥 ×26 — ${line}`);
+  ok(line.includes('아메리카노 ×20'), `아메리카노 ×20 — ${line}`);
+  ok(line.includes('국밥 ×9.1'), `국밥 ×9.1 — ${line}`);
+  ok(!/\d\s*×\s*\d/.test(line), `이름 자리에 숫자가 오면 안 된다 — ${line}`);
+  ok(!text.includes('×26 · 26'), '중복 숫자 없음');
+});
+
+test('receiptText: 예전 형식(label에 개수)으로 저장된 영수증도 이름으로 나온다', () => {
+  const legacy = sampleReceipt();
+  legacy.items = legacy.items.map((item) => ({ ...item, label: formatCount(item.count) }));
+  const line = receiptText(legacy, ITEMS).split('\n').find((row) => row.startsWith('환산:'));
+  ok(line && line.includes('김밥 ×26'), `김밥 ×26 — ${line}`);
+  ok(line && !/\d\s*×\s*\d/.test(line), `이름 자리에 숫자가 오면 안 된다 — ${line}`);
 });
 
 test('receiptText: 슬랙에 붙일 수 있는 평문', () => {

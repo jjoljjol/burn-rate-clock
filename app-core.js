@@ -242,13 +242,26 @@ export function formatCount(count) {
   return (Math.floor(n * 10) / 10).toFixed(1);
 }
 
-/** 금액 → 품목별 개수. */
+/** 금액 → 품목별 개수. label은 품목 이름 그대로 두고, 화면용 문자열은 countText에 담는다. */
 export function itemsBreakdown(cost, items = ITEMS) {
   const amount = Math.max(0, Number(cost) || 0);
   return items.map((item) => {
     const count = item.price > 0 ? amount / item.price : 0;
-    return { ...item, count, label: formatCount(count) };
+    return { ...item, count, countText: formatCount(count) };
   });
+}
+
+/**
+ * 품목 표시 이름.
+ * 이전 버전은 label에 이름 대신 개수 문자열("47")을 넣어 저장했다.
+ * 그런 영수증도 id로 이름을 되살린다.
+ */
+export function itemLabel(item, items = ITEMS) {
+  const catalog = Array.isArray(items) ? items : ITEMS;
+  const known = catalog.find((candidate) => candidate && candidate.id === item?.id);
+  if (known) return known.label;
+  const label = typeof item?.label === 'string' ? item.label.trim() : '';
+  return /^\d+(?:[.,]\d+)?$/.test(label) ? '' : label;
 }
 
 /** N분 줄이면 아끼는 돈. */
@@ -302,7 +315,9 @@ export function receiptText(receipt, items = ITEMS) {
     .filter((item) => item.count >= 1)
     .sort((a, b) => b.count - a.count)
     .slice(0, 3)
-    .map((item) => `${item.label} ×${formatCount(item.count)}`);
+    .map((item) => ({ label: itemLabel(item, items), count: item.count }))
+    .filter((row) => row.label)
+    .map((row) => `${row.label} ×${formatCount(row.count)}`);
   if (highlights.length) lines.push(`환산: ${highlights.join(' · ')}`);
   lines.push('— Burn-Rate Clock · jjoljjol.github.io/burn-rate-clock');
   return lines.join('\n');

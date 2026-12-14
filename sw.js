@@ -5,7 +5,7 @@
  * • 문서 요청은 네트워크 우선 → 새 버전이 있으면 바로 반영하고, 실패하면 캐시를 쓴다.
  * • 캐시 버전을 올리면 이전 캐시는 activate에서 지운다.
  */
-const VERSION = 'brc-v2';
+const VERSION = 'brc-v3';
 const SHELL = [
   './',
   './index.html',

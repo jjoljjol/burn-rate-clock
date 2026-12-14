@@ -349,7 +349,88 @@ class DesktopTests(Base):
         self.assertFalse(page.is_visible("#PARTNER_RECOMMENDATION_SLOT"))
         self.assertIn("PARTNER SLOT", slot.text_content())
 
-    def test_16_desktop_screenshot(self):
+    def test_16_items_card_shows_item_names_and_counts(self):
+        page = self.page
+        started = int(time.time() * 1000) - 22 * 60 * 1000
+        self.seed(page, {
+            "settings": {"mode": "simple", "count": 5, "salary": 55_000_000, "targetMinutes": 30},
+            "session": {"status": "running", "startedAt": started, "accumulatedMs": 0},
+            "history": [],
+        })
+        page.wait_for_timeout(400)
+        rows = page.eval_on_selector_all(
+            ".items .item",
+            "nodes => nodes.map(n => { const spans = n.querySelectorAll('.item-top span');"
+            " return { emoji: spans[0].innerText.trim(), name: spans[1].innerText.trim(),"
+            " count: n.querySelector('.item-count').innerText.replace('개', '').trim() }; })",
+        )
+        self.assertEqual([row["name"] for row in rows], ["아메리카노", "김밥", "국밥", "치킨", "영화 관람", "책"])
+        self.assertEqual([row["emoji"] for row in rows], ["☕", "🍙", "🍲", "🍗", "🎬", "📚"])
+        for row in rows:
+            self.assertRegex(row["count"], r"^\d+(\.\d)?$")
+        # 하단 문장은 품목 이름 + 개수여야 한다("지금까지의 회의비는 70 70개 값입니다" 금지).
+        foot = page.inner_text("#convert-foot")
+        self.assertRegex(foot, r"지금까지의 회의비는 (아메리카노|김밥|국밥|치킨|영화 관람|책) \d+(\.\d)?개 값입니다")
+
+    def test_17_receipt_items_use_item_names(self):
+        page = self.page
+        started = int(time.time() * 1000) - 32 * 60 * 1000
+        self.seed(page, {
+            "settings": {"mode": "simple", "count": 5, "salary": 55_000_000, "meetingName": "주간 스프린트 회의",
+                         "targetMinutes": 30},
+            "session": {"status": "running", "startedAt": started, "accumulatedMs": 0},
+            "history": [],
+        })
+        page.wait_for_timeout(300)
+        page.click("#btn-end")
+        page.wait_for_selector("#receipt:not([hidden])")
+        text = page.inner_text("#receipt-items")
+        self.assertIn("김밥 ×26", text)
+        self.assertIn("아메리카노 ×20", text)
+        self.assertNotRegex(text, r"\d+(\.\d)? ×\d+")
+
+    def test_18_legacy_receipt_with_numeric_label_is_repaired(self):
+        page = self.page
+        ended = int(time.time() * 1000)
+        legacy_receipt = {
+            "name": "주간 스프린트 회의",
+            "targetSeconds": 1800,
+            "startedAt": ended - 1920_000,
+            "endedAt": ended,
+            "seconds": 1920,
+            "duration": "32분",
+            "headcount": 5,
+            "people": [{"label": "참석자", "count": 5}],
+            "totalHourly": 171_875,
+            "cost": 91_666.67,
+            "overSeconds": 120,
+            "overrun": True,
+            "overrunCost": 5_729.17,
+            # 이전 버전이 저장한 모양: label에 이름 대신 개수가 들어 있다.
+            "items": [
+                {"id": "gimbap", "label": "26", "emoji": "🍙", "count": 26.19},
+                {"id": "americano", "label": "20", "emoji": "☕", "count": 20.37},
+                {"id": "gukbap", "label": "9.1", "emoji": "🍲", "count": 9.17},
+                {"id": "chicken", "label": "4.1", "emoji": "🍗", "count": 4.17},
+                {"id": "movie", "label": "6.1", "emoji": "🎬", "count": 6.11},
+                {"id": "book", "label": "5.0", "emoji": "📚", "count": 5.09},
+            ],
+        }
+        self.seed(page, {
+            "settings": {"mode": "simple", "count": 5, "salary": 55_000_000},
+            "session": {"status": "ended", "startedAt": None, "accumulatedMs": 0, "endedAt": ended},
+            "receipt": legacy_receipt,
+            "history": [],
+        })
+        page.wait_for_timeout(300)
+        self.assertTrue(page.is_visible("#receipt"))
+        text = page.inner_text("#receipt-items")
+        self.assertIn("김밥 ×26", text)
+        self.assertIn("아메리카노 ×20", text)
+        self.assertIn("국밥 ×9.1", text)
+        self.assertNotRegex(text, r"\d+(\.\d)? ×\d+")
+
+    def test_19_desktop_screenshot(self):
         page = self.page
         started = int(time.time() * 1000) - 22 * 60 * 1000
         self.seed(page, {

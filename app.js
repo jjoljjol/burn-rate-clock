@@ -25,6 +25,7 @@ import {
   formatSalaryManwon,
   formatWon,
   formatWonPrecise,
+  itemLabel,
   itemsBreakdown,
   normalizeSettings,
   overrunSeconds,
@@ -235,18 +236,18 @@ function render() {
   setText(el.rateHour, withWon(Math.round(model.totalHourly)));
   setText(el.headcount, `${model.headcount}명`);
 
-  // 환산
+  // 환산 — item.label은 품목 이름, 화면에 찍는 개수는 countText
   const breakdown = itemsBreakdown(cost);
   for (const item of breakdown) {
     const node = el.items.querySelector(`[data-count-for="${item.id}"]`);
-    if (node) setText(node, item.label);
+    if (node) setText(node, item.countText);
   }
   setText(el.convertSummary, cost >= 1 ? withWon(cost) : '아직 0원');
   const best = [...breakdown].sort((a, b) => b.count - a.count)[0];
   if (cost < 1) {
     setText(el.convertFoot, '아직 시작 전입니다. 시작을 누르면 개수가 함께 올라갑니다.');
   } else if (best && best.count >= 1) {
-    setText(el.convertFoot, `지금까지의 회의비는 ${best.label} ${formatCount(best.count)}개 값입니다.`);
+    setText(el.convertFoot, `지금까지의 회의비는 ${best.label} ${best.countText}개 값입니다.`);
   } else {
     setText(el.convertFoot, '아직 가장 싼 품목 한 개 값에도 못 미칩니다.');
   }
@@ -342,11 +343,14 @@ function renderReceipt() {
   setText(el.receiptCost, withWon(receipt.cost));
   el.receiptCost.classList.toggle('over', Boolean(receipt.overrun));
 
+  // 예전에 저장된 영수증은 label에 개수가 들어 있으므로 id로 품목 이름을 되살린다.
   const items = [...(receipt.items || [])]
     .filter((item) => item.count >= 0.05)
     .sort((a, b) => b.count - a.count)
     .slice(0, 3)
-    .map((item) => `${item.label} ×${formatCount(item.count)}`);
+    .map((item) => ({ label: itemLabel(item, ITEMS), count: item.count }))
+    .filter((row) => row.label)
+    .map((row) => `${row.label} ×${formatCount(row.count)}`);
   setText(el.receiptItems, items.length ? `오늘 쓴 돈을 바꾸면 — ${items.join(' · ')}` : '환산할 만큼 쌓이지 않았습니다.');
 
   if (receipt.overrun) {
